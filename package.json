@@ -1,0 +1,29 @@
+{
+  "name": "achs-go",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Achs Go: gestión preventiva DS44 para pymes e independientes (app nativa con Capacitor)",
+  "scripts": {
+    "vendor": "node scripts/vendor.js",
+    "android": "npm run vendor && npx cap sync android && npx cap open android",
+    "ios": "npm run vendor && npx cap sync ios && npx cap open ios",
+    "apk": "npm run vendor && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "aab": "npm run vendor && npx cap sync android && cd android && ./gradlew bundleRelease",
+    "iconos": "npx @capacitor/assets generate --iconBackgroundColor '#12bf45' --splashBackgroundColor '#ffffff'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.0",
+    "@capacitor/share": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.0",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

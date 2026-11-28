@@ -1,0 +1,3 @@
+Librerías para trabajar sin conexión:
+- pdf-lib.min.js (pdf-lib 1.17.1, licencia MIT): documentos en PDF. Ya viene incluida.
+- xlsx.full.min.js (SheetJS): exportar a Excel. Se copia aquí con "npm run vendor".

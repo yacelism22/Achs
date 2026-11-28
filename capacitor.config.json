@@ -1,0 +1,10 @@
+{
+  "appId": "cl.achs.go",
+  "appName": "Achs Go",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#12bf45" },
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#ffffff" }
+  }
+}
