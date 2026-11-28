@@ -1,0 +1,27 @@
+name: Crear llave de firma (una sola vez)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  llave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Generar llave
+        run: |
+          PASS=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
+          keytool -genkeypair -v -keystore achs-go.keystore -alias achsgo -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=Achs Go, O=ACHS, C=CL"
+          base64 -w0 achs-go.keystore > ANDROID_KEYSTORE_BASE64.txt
+          echo -n "$PASS" > ANDROID_KEYSTORE_PASSWORD.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: llave-achs-go-BORRAR-DESPUES-DE-GUARDAR
+          path: |
+            achs-go.keystore
+            ANDROID_KEYSTORE_BASE64.txt
+            ANDROID_KEYSTORE_PASSWORD.txt
+          retention-days: 1

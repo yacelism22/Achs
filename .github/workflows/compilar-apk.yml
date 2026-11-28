@@ -1,0 +1,70 @@
+name: Compilar APK Achs Go
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Número de versión
+        run: sed -i "s/1\.0\.__BUILD__/1.0.${{ github.run_number }}/" www/index.html
+
+      - name: Crear proyecto Android
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npm run vendor
+          npx cap sync android
+
+      - name: Íconos y pantalla de inicio
+        run: npm run iconos
+        continue-on-error: true
+
+      - name: Permisos y versión de Android
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q POST_NOTIFICATIONS $M || sed -i '0,/<application/s##<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <application#' $M
+          G=android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $G
+          npx cap sync android
+
+      - name: Compilar APK firmado (con la llave de ACHS)
+        if: env.KS_B64 != ''
+        run: |
+          echo "$KS_B64" | base64 -d > achs-go.keystore
+          cd android && chmod +x gradlew && ./gradlew assembleRelease && cd ..
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk achs-go-alineado.apk
+          $BT/apksigner sign --ks achs-go.keystore --ks-key-alias achsgo --ks-pass env:KS_PASS --key-pass env:KS_PASS --out achs-go-${{ github.run_number }}.apk achs-go-alineado.apk
+          rm achs-go.keystore
+
+      - name: Compilar APK de prueba (sin llave)
+        if: env.KS_B64 == ''
+        run: |
+          cd android && chmod +x gradlew && ./gradlew assembleDebug && cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk achs-go-${{ github.run_number }}-prueba.apk
+
+      - name: Publicar el APK para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: achs-go-apk-${{ github.run_number }}
+          path: achs-go-*.apk
